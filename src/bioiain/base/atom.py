@@ -275,8 +275,10 @@ class Atom(PseudoAtom):
             assert self.type in ["ATOM", "HETATM"]
             self.element = str(data["type_symbol"]).strip().upper() #C
             self.name = str(data["label_atom_id"]).strip().upper() # CA (Auto)
-            
-            self.name2 = str(data["auth_atom_id"]).strip().upper() # CA (Given)
+            try:
+                self.name2 = str(data[]"auth_atom_id"]).strip().upper() # CA (Given)
+            except KeyError:
+                self.name2 = self.name
             self.prime = False
             if "'" in self.name:
                 self.prime = True
