@@ -275,10 +275,8 @@ class Atom(PseudoAtom):
             assert self.type in ["ATOM", "HETATM"]
             self.element = str(data["type_symbol"]).strip().upper() #C
             self.name = str(data["label_atom_id"]).strip().upper() # CA (Auto)
-            try:
-                self.name2 = str(data[]"auth_atom_id"]).strip().upper() # CA (Given)
-            except KeyError:
-                self.name2 = self.name
+            try: self.name2 = str(data["auth_atom_id"]).strip().upper() # CA (Given)
+            except KeyError: self.name2 = self.name
             self.prime = False
             if "'" in self.name:
                 self.prime = True
@@ -287,15 +285,20 @@ class Atom(PseudoAtom):
 
             #RES
             self.resname = str(data["label_comp_id"]) # Auto
-            self.resname2 = str(data["auth_comp_id"]) # Given
+            try: self.resname2 = str(data["auth_comp_id"]) # Given
+            except KeyError: self.resname2 = self.resname
             self.resseq = data["label_seq_id"] # Auto
             if self.resseq is not None: self.resseq = int(self.resseq)
-            self.resnum = data["auth_seq_id"] # Given
+            try: self.resnum = data["auth_seq_id"] # Given
+            except KeyError: self.resnum = self.resseq
+
+
             if self.resnum is not None: self.resnum = int(self.resnum)
 
             #CHAIN
             self.chain = data["label_asym_id"] # Auto
-            self.complex = data["auth_asym_id"] # Given
+            try: self.complex = data["auth_asym_id"] # Given
+            except KeyError: self.complex = self.chain
             self.entity = str(data["label_entity_id"])
             self.model = str(data["pdbx_PDB_model_num"])
 
