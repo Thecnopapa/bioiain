@@ -686,12 +686,13 @@ class Entity(object):
         except TypeError:
             print(self.paths)
             raise
-        os.makedirs(base_folder, exist_ok=True)
+
         base_path = os.path.join(base_folder, fname)
         if dry:
             if verbose:
                 log(3, "Export path:", base_path+".cif")
             return base_path+".cif"
+        os.makedirs(base_folder, exist_ok=True)
         if verbose:
             log(2, f"Exporting: {self} to {base_path}.cif")
         if self.has_flag("is_fractional", True):
