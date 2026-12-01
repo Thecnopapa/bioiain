@@ -744,7 +744,7 @@ class Entity(object):
         filepath = filepath.strip()
 
         lock_file = filepath+".lock"
-        if os.path.exists(lock_file):
+        if os.path.exists(lock_file) and not bool(os.environ.get("FORCE_UNLOCK", False)):
                 ok = False
                 n = 0
                 max_attempts = 10

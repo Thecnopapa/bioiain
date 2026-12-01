@@ -121,7 +121,10 @@ def split_iterable(iterable, n_parts:int|str="auto") -> list:
 
 
 class ThreadPool(object):
-    def __init__(self):
+    def __init__(self, max_concurrent=None):
+        if max_concurrent is None:
+            max_concurrent = cpu_count
+        self.max_concurrent = max_concurrent
         self.threads = {}
         self.running = False
         self.context = None
@@ -177,6 +180,8 @@ class ThreadPool(object):
 
             return res
 
+    def __repr__(self):
+        return f"<{self.__class__.__name__}: {len(self.threads)} threads>"
 
     def add(self, fun, *args, **kwargs):
         n = len(self.threads)
@@ -185,8 +190,12 @@ class ThreadPool(object):
         self.threads[n] = {"thread": t, "fun": fun, "status": "pending", "ret":t.ret, "name": name}
         return t
 
-    def start(self, wait=False, **kwargs):
+    def start(self, wait=True, **kwargs):
         pending_threads = {k: v for k, v in self.threads.items() if v["status"] == "pending"}
+
+        if len(pending_threads) > self.max_concurrent:
+            pending_threads = {k:v for k, v in list(pending_threads.items())[:self.max_concurrent]}
+
         for k, t in pending_threads.items():
             t["thread"].start()
             t["status"] = "running"
@@ -213,8 +222,12 @@ class ThreadPool(object):
         for k, t in running_threads.items():
             log(1, f"{k} ({t['status']}): {t['ret']}")
 
-        pools.remove(self)
-        return self.returns.values()
+        pending_threads = {k: v for k, v in self.threads.items() if v["status"] == "pending"}
+        if len(pending_threads) > 0:
+            self.start()
+        else:
+            pools.remove(self)
+            return self.returns.values()
 
     def terminate(self):
         running_threads = {k:v for k,v in self.threads.items() if v["status"] == "running"}
