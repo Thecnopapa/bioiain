@@ -659,7 +659,7 @@ class Entity(object):
             self.headers["symmetry"]["space_group_name_H-M"] = f"\'{self.headers['symmetry']['space_group_name_H-M']}\'"
 
 
-    def export(self, minimal=False, cleanup=False, as_pdb=False, target_folder=None, suffix=None, dry=False, all_headers=True, cvmatrix=True, cvectors=True, verbose=True):
+    def export(self, minimal=False, cleanup=False, as_pdb=False, target_folder=None, suffix=None, dry=False, all_headers=True, cvmatrix=True, cvectors=True, verbose=False):
 
         custom_folder = False
         if target_folder is None:

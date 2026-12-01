@@ -32,8 +32,9 @@ if use_max or cpu_count <= 1:
     avail_cpus = cpu_count
 else:
     avail_cpus = cpu_count -1
-log(1, f"Available CPUs: {avail_cpus}/{cpu_count}, using max: {use_max}, using_logical: {use_logical}")
-log(2,f"Machine: {platform.processor()} ({platform.machine()})")
+#log(1, f"Available CPUs: {avail_cpus}/{cpu_count}, using max: {use_max}, using_logical: {use_logical}")
+log(1,f"Machine: {platform.processor()} ({platform.machine()})")
+log(1, f"CPUs: {cpu_count} ({logical_cpu})")
 
 
 pools = []
@@ -124,6 +125,8 @@ class ThreadPool(object):
     def __init__(self, max_concurrent=None):
         if max_concurrent is None:
             max_concurrent = cpu_count
+        elif max_concurrent == "logical":
+            max_concurrent = logical_cpu
         self.max_concurrent = max_concurrent
         self.threads = {}
         self.running = False

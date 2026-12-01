@@ -127,6 +127,7 @@ def log(level:int|str=1, *args, **kwargs):
     thread_name = threading.current_thread().name
     if thread_name != "MainThread":
         args = [f"({thread_name})"] + list(args)
+        v = 2
 
 
     if v > -2:
