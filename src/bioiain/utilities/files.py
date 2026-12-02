@@ -211,7 +211,7 @@ class StructureDataset(object):
         code = clean_string(code).upper()
         log(3, f"Adding: [{len(self)}]{code}: {path}", end="\r")
         if os.path.realpath(path) in self.blacklist:
-            log("warning", f"Path: {path} in blacklist: {self.blacklist_file}")
+            #log("warning", f"Path: {path} in blacklist: {self.blacklist_file}")
             return self
         if os.path.getsize(path) > self.max_mb * 1024 * 1024:
             #log("warning", f"File: {os.path.basename(path)} too large! ({os.path.getsize(path) / 1024 / 1024 :3.2f} MiB)")
