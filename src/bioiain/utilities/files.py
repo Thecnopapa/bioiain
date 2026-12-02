@@ -35,7 +35,12 @@ class StructureDataset(object):
         self._blacklist_lock = False
         self.i = None
         self.require_crystal = require_crystal
-        self.cache_path = os.path.join(self.folder, f"{self.name}.cache.json")
+        if folder is None:
+            if shared_source:
+                folder = os.path.join(SUBDIR_NAME, "data", "shared")
+            else:
+                folder = os.path.join(SUBDIR_NAME, "data", name)
+        self.cache_path = os.path.join(folder, f"{self.name}.cache.json")
 
         log(1, "Initialising dataset:", self.name, f"(blacklist={not ignore_blacklist})")
 
@@ -48,11 +53,6 @@ class StructureDataset(object):
                 setattr(self, k, v)
             log(3, f"Cached datsaet loaded: {self}")
         else:
-            if folder is None:
-                if shared_source:
-                    folder = os.path.join(SUBDIR_NAME, "data", "shared")
-                else:
-                    folder = os.path.join(SUBDIR_NAME, "data", name)
             self.folder = folder
             os.makedirs(self.folder, exist_ok=True)
             if (export_folder is not None) and (not export_folder.endswith("exports")):
