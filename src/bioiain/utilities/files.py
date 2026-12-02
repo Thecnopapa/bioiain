@@ -209,7 +209,7 @@ class StructureDataset(object):
         if name is None:
             name = code
         code = clean_string(code).upper()
-        log(3, f"Adding: [{len(self)}]{code}: {path}", end="\r")
+        log(3, f"Adding: [{len(self)+1}]{code}: {path}", end="\r")
         if os.path.realpath(path) in self.blacklist:
             #log("warning", f"Path: {path} in blacklist: {self.blacklist_file}")
             return self
@@ -324,7 +324,7 @@ class StructureDataset(object):
                 extension = f_name.split(".")[-1]
                 url = line
                 if not os.path.exists(f_path) or force:
-                    log(3, f"Downloading {url}...", end="\r")
+                    log(3, f"Downloading [{len(self)+1}] {url}...", end="\r")
                     response = requests.get(url)
                     if response.status_code != 200:
                         log("Error", "Failed to download from:", line)
