@@ -35,6 +35,7 @@ class StructureDataset(object):
         self._blacklist_lock = False
         self.i = None
         self.require_crystal = require_crystal
+        self.inputs = []
         if folder is None:
             if shared_source:
                 folder = os.path.join(SUBDIR_NAME, "data", "shared")
@@ -49,6 +50,7 @@ class StructureDataset(object):
             dd = json.load(open(self.cache_path))
             self.data = dd["data"]
             self.blacklist = dd["blacklist"]
+            self.inputs = dd["inputs"]
             for k, v in dd["options"].items():
                 setattr(self, k, v)
             log(3, f"Cached datsaet loaded: {self}")
@@ -256,6 +258,7 @@ class StructureDataset(object):
             self.add(code, name=name, path=path, url=None, source="dir", extension=extension, replace=replace, **extras)
             counter += 1
         log(2, f"Added {counter} files to {self}")
+        self.inputs.append(folder)
         self.cache()
         return self
 
@@ -264,7 +267,8 @@ class StructureDataset(object):
         if name is None:
             name = os.path.dirname(os.path.abspath(folder))
         self = cls(name=name, ignore_blacklist=ignore_blacklist, folder=folder, export_folder=export_folder)
-        self.add_dir(target_folder, exclude=exclude, replace=replace, **extras)
+        if target_folder not in self.inputs:
+            self.add_dir(target_folder, exclude=exclude, replace=replace, **extras)
         return self
 
 
@@ -350,6 +354,7 @@ class StructureDataset(object):
             extension = f_name.split(".")[-1]
             log(2, f"{n+1}/{n_paths}: {code}")
             self.add(code, name=code, path=path, url=None, source="list_path", extension=extension, replace=replace, **extras)
+        self.inputs.append(file_or_list)
         self.cache()
         return self
 
@@ -361,7 +366,8 @@ class StructureDataset(object):
             elif type(file_or_list) is str:
                 name = os.path.basename(file_or_list).split(".")[0]
         self = cls(name=name, ignore_blacklist=ignore_blacklist, folder=folder, export_folder=export_folder, cache=cache)
-        self.add_list(file_or_list, download_as=download_as, base_url=base_url, force=force, replace=replace, **extras)
+        if file_or_list not in self.inputs:
+            self.add_list(file_or_list, download_as=download_as, base_url=base_url, force=force, replace=replace, **extras)
         return self
 
 
@@ -369,6 +375,7 @@ class StructureDataset(object):
         dd = {
             "data": self.data,
             "blacklist": self.blacklist,
+            "inputs": self.inputs,
             "options": {
                 "name": self.name,
                 "max_mb": self.max_mb,
