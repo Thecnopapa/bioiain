@@ -330,8 +330,13 @@ class StructureDataset(object):
                         log("Error", "Failed to download from:", line)
                         failed_counter += 1
                     else:
-                        with open(f_path, "w") as f:
-                            f.write(response.text)
+                        try:
+                            with open(f_path, "w") as f:
+                                f.write(response.text)
+                        except KeyboardInterrupt:
+                            log("Warning", "KeyboardInterrupt: Deleting corrupted file...")
+                            os.remove(f_path)
+
                         counter += 1
                 else:
                     skipped_counter += 1
