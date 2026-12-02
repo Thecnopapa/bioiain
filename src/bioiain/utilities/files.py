@@ -166,9 +166,7 @@ class StructureDataset(object):
         return f"<bi.{self.__class__.__name__}: {self.name} N={len(self)}>"
 
     def __getitem__(self, item):
-        if self.i is None:
-            self.__iter__( )
-        return self.Entry(self.data[self._codes[item]], dataset=self)
+        return self.Entry(self.data[self.codes()[item]], dataset=self)
 
     def __call__(self, code):
         code = code.upper()
@@ -196,7 +194,8 @@ class StructureDataset(object):
             try:
                 return self[self.i-1]
             except IndexError:
-                raise IndexError(self.i -1, len(self.codes()))
+                raise IndexError(f"{self.i-1}, N={len(self.codes())}")
+
         else:
             self.i = None
             raise StopIteration()
