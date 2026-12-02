@@ -49,7 +49,7 @@ class StructureDataset(object):
             dd = json.load(open(self.cache_path))
             self.data = dd["data"]
             self.blacklist = dd["blacklist"]
-            for k, v in dd["options"]:
+            for k, v in dd["options"].items():
                 setattr(self, k, v)
             log(3, f"Cached datsaet loaded: {self}")
         else:
