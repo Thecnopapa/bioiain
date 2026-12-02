@@ -177,7 +177,7 @@ class StructureDataset(object):
         return code in self.codes()
 
     def __len__(self):
-        if self._len is None:
+        if getattr(self, "_len", None) is None:
             self._len = len(self.codes())
         return self._len
 
