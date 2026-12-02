@@ -113,7 +113,9 @@ class StructureDataset(object):
         return os.path.realpath(path) in self.blacklist
 
     def codes(self) -> list:
-        return [e.code() for e in self]
+        if getattr(self, "_codes", None) is None:
+            self._codes = [e.code() for e in self]
+        return self._codes
 
     def urls(self) -> list:
         return [e.url() for e in self]
@@ -196,11 +198,12 @@ class StructureDataset(object):
         if name is None:
             name = code
         code = clean_string(code).upper()
+        log(3, f"Adding: [{len(self)}]{code}: {path}", end="\r")
         if os.path.realpath(path) in self.blacklist:
             log("warning", f"Path: {path} in blacklist: {self.blacklist_file}")
             return self
         if os.path.getsize(path) > self.max_mb * 1024 * 1024:
-            log("warning", f"File: {os.path.basename(path)} too large! ({os.path.getsize(path) / 1024 / 1024 :3.2f} MiB)")
+            #log("warning", f"File: {os.path.basename(path)} too large! ({os.path.getsize(path) / 1024 / 1024 :3.2f} MiB)")
             self.add_to_blacklist(path, reason=f"File: {os.path.basename(path)} too large! ({os.path.getsize(path) / 1024 / 1024 :3.2f} MiB)")
             return self
         if code in self.codes():
