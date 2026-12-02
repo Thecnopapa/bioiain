@@ -111,7 +111,7 @@ class StructureDataset(object):
             if reason is None:
                 reason = error
             reason = str(reason).replace("\n", " /")
-            log("warning", f"Blacklisted: {path} ({error.__class__.__name__}):{reason}")
+            log("warning", f"Blacklisted ({len(self.blacklist)}): {path} ({error.__class__.__name__}):{reason}")
             with open(self.blacklist_file, "a") as bl:
                 bl.write(f"{path}: {reason}\n")
             self.blacklist.append(path)
