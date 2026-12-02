@@ -27,7 +27,7 @@ def relative_path(path, relative_to=None):
 
 
 class StructureDataset(object):
-    def __init__(self, name="dataset", folder=None, shared_source=True, ignore_blacklist=False, export_folder=None, require_crystal=True, max_mb=3.):
+    def __init__(self, name="dataset", folder=None, shared_source=True, ignore_blacklist=False, export_folder=None, require_crystal=True, max_mb=3., cache=True):
         self.data = {}
         self.name = name
         self.max_mb = max_mb
@@ -35,28 +35,39 @@ class StructureDataset(object):
         self._blacklist_lock = False
         self.i = None
         self.require_crystal = require_crystal
+        self.cache_path = os.path.join(self.folder, f"{self.name}.cache.json")
+
         log(1, "Initialising dataset:", self.name, f"(blacklist={not ignore_blacklist})")
 
-        if folder is None:
-            if shared_source:
-                folder = os.path.join(SUBDIR_NAME, "data", "shared")
-            else:
-                folder = os.path.join(SUBDIR_NAME, "data", name)
-        self.folder = folder
-        os.makedirs(self.folder, exist_ok=True)
-        if (export_folder is not None) and (not export_folder.endswith("exports")):
-            export_folder = os.path.join(export_folder, "exports")
-        self.export_folder = export_folder
-        self.blacklist_file = os.path.join(self.folder, f"{self.name}.black.list")
-        if os.path.exists(self.blacklist_file) and not ignore_blacklist:
-            with open(self.blacklist_file, "r") as bl:
-                for line in bl:
-                    self.blacklist.append(os.path.realpath(line.strip().replace("\n", "").split(":")[0].strip()))
+        if cache and os.path.exists(self.cache_path):
+            log(2, f"Loading cached dataset at: {self.cache_path}")
+            dd = json.load(open(self.cache_path))
+            self.data = dd["data"]
+            self.blacklist = dd["blacklist"]
+            for k, v in dd["options"]:
+                setattr(self, k, v)
+            log(3, f"Cached datsaet loaded: {self}")
         else:
-            with open(self.blacklist_file, "w") as bl:
-                bl.write(f"{self.blacklist_file}\n")
-        self.blacklist = list(set(self.blacklist))
-        log(2, f"{len(self.blacklist)} paths in blacklist: {self.blacklist_file}")
+            if folder is None:
+                if shared_source:
+                    folder = os.path.join(SUBDIR_NAME, "data", "shared")
+                else:
+                    folder = os.path.join(SUBDIR_NAME, "data", name)
+            self.folder = folder
+            os.makedirs(self.folder, exist_ok=True)
+            if (export_folder is not None) and (not export_folder.endswith("exports")):
+                export_folder = os.path.join(export_folder, "exports")
+            self.export_folder = export_folder
+            self.blacklist_file = os.path.join(self.folder, f"{self.name}.black.list")
+            if os.path.exists(self.blacklist_file) and not ignore_blacklist:
+                with open(self.blacklist_file, "r") as bl:
+                    for line in bl:
+                        self.blacklist.append(os.path.realpath(line.strip().replace("\n", "").split(":")[0].strip()))
+            else:
+                with open(self.blacklist_file, "w") as bl:
+                    bl.write(f"{self.blacklist_file}\n")
+            self.blacklist = list(set(self.blacklist))
+            log(2, f"{len(self.blacklist)} paths in blacklist: {self.blacklist_file}")
 
 
 
@@ -166,7 +177,9 @@ class StructureDataset(object):
         return code in self.codes()
 
     def __len__(self):
-        return sum([1 for e in self.data.values() if not self.check_blacklist(e.get("path", None))])
+        if self._len is None:
+            self._len = len(self.codes())
+        return self._len
 
     def __iter__(self):
         if self.i is not None:
@@ -220,6 +233,8 @@ class StructureDataset(object):
             "extension": extension,
             **extras
         }
+        self._codes += code
+        self._len += 1
         return self
 
     def add_dir(self, folder, exclude:str|list|None=None, replace=True, allowed_extensions=("cif", "pdb"), **extras):
@@ -241,11 +256,11 @@ class StructureDataset(object):
             self.add(code, name=name, path=path, url=None, source="dir", extension=extension, replace=replace, **extras)
             counter += 1
         log(2, f"Added {counter} files to {self}")
-
+        self.cache()
         return self
 
     @classmethod
-    def from_dir(cls, target_folder, name=None, exclude:str|list|None=None, replace=True, ignore_blacklist=False, export_folder=None, folder=None, **extras):
+    def from_dir(cls, target_folder, name=None, exclude:str|list|None=None, replace=True, ignore_blacklist=False, export_folder=None, folder=None, cache=True, **extras):
         if name is None:
             name = os.path.dirname(os.path.abspath(folder))
         self = cls(name=name, ignore_blacklist=ignore_blacklist, folder=folder, export_folder=export_folder)
@@ -330,15 +345,34 @@ class StructureDataset(object):
             extension = f_name.split(".")[-1]
             log(2, f"{n+1}/{n_paths}: {code}")
             self.add(code, name=code, path=path, url=None, source="list_path", extension=extension, replace=replace, **extras)
+        self.cache()
         return self
 
     @classmethod
-    def from_list(cls, file_or_list:str|list, name=None, download_as="cif", base_url=None, force=False, replace=True, ignore_blacklist=False, folder=None, export_folder=None, **extras):
+    def from_list(cls, file_or_list:str|list, name=None, download_as="cif", base_url=None, force=False, replace=True, ignore_blacklist=False, folder=None, export_folder=None, cache=True, **extras):
         if name is None:
             if type(file_or_list) is list:
                 name = "pdb_list"
             elif type(file_or_list) is str:
                 name = os.path.basename(file_or_list).split(".")[0]
-        self = cls(name=name, ignore_blacklist=ignore_blacklist, folder=folder, export_folder=export_folder)
+        self = cls(name=name, ignore_blacklist=ignore_blacklist, folder=folder, export_folder=export_folder, cache=cache)
         self.add_list(file_or_list, download_as=download_as, base_url=base_url, force=force, replace=replace, **extras)
         return self
+
+
+    def cache(self):
+        dd = {
+            "data": self.data,
+            "blacklist": self.blacklist,
+            "options": {
+                "name": self.name,
+                "max_mb": self.max_mb,
+                "folder": self.folder,
+                "export_folder": self.export_folder,
+                "blacklist_file": self.blacklist_file,
+                "require_crystal": self.require_crystal,
+            }
+        }
+        json.dump(dd, open(self.cache_path, "w"))
+        log(1, f"Dataset cached to: {self.cache_path}")
+
