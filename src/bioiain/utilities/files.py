@@ -112,9 +112,9 @@ class StructureDataset(object):
     def check_blacklist(self, path):
         return os.path.realpath(path) in self.blacklist
 
-    def codes(self) -> list:
-        if getattr(self, "_codes", None) is None:
-            self._codes = [e.code() for e in self]
+    def codes(self, force=False) -> list:
+        if force or getattr(self, "_codes", None) is None:
+            self._codes = [e.get("code", None) for e in self.data.values() if not self.check_blacklist(e.get("path", None))]
         return self._codes
 
     def urls(self) -> list:
@@ -171,21 +171,19 @@ class StructureDataset(object):
     def __iter__(self):
         if self.i is not None:
             log("warning", "Restarting iterator of:", self)
-        self._codes = [e.get("code", None) for e in self.data.values() if not self.check_blacklist(e.get("path", None))]
         self.i = 0
         return self
 
     def __next__(self):
-        if self.i < len(self._codes):
+        if self.i < len(self.codes()):
             #c = self._codes[self.i]
             self.i += 1
             try:
                 return self[self.i-1]
             except IndexError:
-                raise IndexError(self.i -1, len(self._codes))
+                raise IndexError(self.i -1, len(self.codes()))
         else:
             self.i = None
-            self._codes = None
             raise StopIteration()
 
     def get(self, code, exception="raise"):
