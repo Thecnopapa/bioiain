@@ -129,7 +129,12 @@ class Residue(object):
                 for a in self.atoms:
                     if a.disordered:
                         self.disorder_tags.extend(a.disorder_tags)
-                self.disorder_tags = sorted(list(set(self.disorder_tags)))
+                try:
+                    self.disorder_tags = sorted(list(set(self.disorder_tags)))
+                except:
+                    log("warning", self)
+                    log("warning", self.disorder_tags)
+                    raise
                 #print(self.disorder_tags)
                 #raise NotImplementedError(f"Residue {self.resseq} ch.{self.chain} m.{self.model} is disordered")
 

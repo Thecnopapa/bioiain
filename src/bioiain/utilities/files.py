@@ -234,7 +234,7 @@ class StructureDataset(object):
             "extension": extension,
             **extras
         }
-        self._codes += code
+        self._codes.append(code)
         self._len += 1
         return self
 

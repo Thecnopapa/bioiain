@@ -306,7 +306,7 @@ class Atom(PseudoAtom):
             #DISORDER
             if "label_alt_id" not in data:
                 data["label_alt_id"] = "."
-            self.alt_id = data["label_alt_id"]
+            self.alt_id = str(data["label_alt_id"])
             if self.alt_id is None or self.alt_id == "None":
                 self.alt_id = "."
 
