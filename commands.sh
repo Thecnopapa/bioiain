@@ -8,20 +8,20 @@ testing(){
 }
 
 upload(){
-  cd $PROJECT_PATH | exit 0
+  cd $PROJECT_PATH
   python3 -m build
   python3 -m twine upload --repository pypi dist/* --verbose --skip-existing
   rm dist/*
 }
 upload-test(){
-  cd $PROJECT_PATH | exit 0
+  cd $PROJECT_PATH
   python3 -m build
   python3 -m twine upload --repository testpypi dist/* --verbose --skip-existing
   rm dist/*
 }
 
 upload-gcloud(){
-  cd $PROJECT_PATH | exit 0
+  cd $PROJECT_PATH
   python3 -m build
   python3 -m twine upload --repository-url  https://europe-west1-python.pkg.dev/iainvisa/python/ dist/* --verbose
   rm dist/*
