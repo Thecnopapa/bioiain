@@ -300,7 +300,7 @@ class BaseModel(nn.Module):
         log(2, "Run Name:", self.data["run_name"])
         for c, rl in self.running_loss.items():
             if c == "total":
-                pass
+                continue
             #print("  ", c)
             total = self.running_loss["total"]
             if isinstance(rl, torch.Tensor):
