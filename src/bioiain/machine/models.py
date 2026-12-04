@@ -93,7 +93,7 @@ class BaseModel(nn.Module):
         elif hasattr(layer, "in_channels"):
             size = f"\t({getattr(layer, 'in_channels', '?')}->{getattr(layer, 'out_channels', '?')})"
             if hasattr(layer, "kernel_size"):
-                size += f" [{'x'.join([ str(x) for x in getattr(layer, 'kernel_size')])}]"
+                size += f" [{'x'.join([ str(x) for x in getattr(layer, 'kernel_size')])}]:[{'·'.join([ str(x) for x in getattr(layer, 'stride')])}]"
 
 
         n_params = sum(lp.numel() for lp in layer.parameters())
@@ -206,6 +206,7 @@ class BaseModel(nn.Module):
             self._create_writer()
 
         with torch.no_grad():
+            log(2, "Generating model graph...")
             try:
                 self.writer.add_graph(self, torch.rand(self.data["in_shape"]))
             except Exception as e:
