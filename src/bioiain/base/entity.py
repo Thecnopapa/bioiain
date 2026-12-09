@@ -1360,7 +1360,7 @@ class Entity(object):
         return self._kdtrees["ca"]
 
 
-    def compactness(self, force=False, with_symmetry=True, vectors=False, radius=10, **kwargs):
+    def compactness(self, force=False, with_symmetry=True, vectors=False, radius=10, verbose=False, **kwargs):
         if with_symmetry:
             label = f"rel_compactness_{radius}"
         else:
@@ -1376,12 +1376,15 @@ class Entity(object):
                 log("warning", "Failed to obtain entire compactness list from residues")
                 self._compactness[label] = None
         if force or self._compactness.get(label, None) is None:
-            self, plot = self._calculate_compactness(with_symmetry=with_symmetry, radius=radius, **kwargs)
+            self, plot = self._calculate_compactness(with_symmetry=with_symmetry, radius=radius, verbose=verbose, **kwargs)
+
+        if "return_plot" in kwargs:
+            return self, self._compactness[label], plot
 
 
-        return self, self._compactness[label], plot
+        return self, self._compactness[label]
 
-    def _calculate_compactness(self, radius=10, plot=False, session=False, with_symmetry=True, export=True, same_fragment=True, return_plot=False, asu_as_one=False):
+    def _calculate_compactness(self, radius=10, plot=False, session=False, with_symmetry=True, export=True, same_fragment=True, return_plot=False, asu_as_one=False, verbose=False):
         if with_symmetry:
             label = f"rel_compactness_{radius}"
         else:
@@ -1501,7 +1504,7 @@ class Entity(object):
             script.execute()
         self._compactness[label] = data
         if export:
-            self.export()
+            self.export(verbose=verbose)
         log(3, f"{label} calculated")
         if return_plot:
             return self, (fig, ax)
