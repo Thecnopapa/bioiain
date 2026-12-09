@@ -180,18 +180,18 @@ class Entity(object):
                     pass
             a.set_misc(key, value)
 
-    def path(self, minimal=False, source=False):
+    def path(self, minimal=False, source=False, dry=False):
         assert not (minimal and source), f"Trying to get both minimal and source paths at the same time"
         if minimal:
             if self.paths.get("minimal", None) is None:
-                self.export(minimal=True)
-            return self.paths["minimal"].strip()
+                return self.export(minimal=True, dry=dry)
+            return self.paths["minimal"]
         elif source:
-            return self.paths["source"].strip()
+            return self.paths["source"]
         else:
             if self.paths.get("self", None) is None:
-                self.export()
-            return self.paths["self"].strip()
+                return self.export(dry=dry)
+            return self.paths["self"]
 
     def folder(self):
 
