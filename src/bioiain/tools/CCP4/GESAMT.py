@@ -200,7 +200,7 @@ def superpose_single(fixed, moving, output_folder=None, save_folder=None, gesamt
         centroid_lines -=1
 
     json.dump(data["map"], open(map_path, "w"), indent=4)
-    log(2, f"Superposed: {id}, map save to: {map_path}")
+    log(3, f"Superposed: {id}, map save to: {map_path}")
 
     return data
 
@@ -209,12 +209,12 @@ def parse_map(fixed, moving, raw_map):
         raw_map = json.load(open(raw_map))
     fixed_to_moving = {}
     moving_to_fixed = {}
-    fixed_residues = {res.resnum:res for res in fixed.residues()}
-    moving_residues = {res.resnum:res for res in moving.residues()}
+    fixed_residues = {res.resnum:res.resnum for res in fixed.residues()}
+    moving_residues = {res.resnum:res.resnum for res in moving.residues()}
     #print(moving_residues)
     for row in raw_map:
         if row["res1"] is not None:
-            if row["res2"] is not None:
+            if row["res2"] is not None: 
                 fixed_to_moving[row["res1"]] = moving_residues.get(row["res2"], None)
             else:
                 fixed_to_moving[row["res1"]] = None

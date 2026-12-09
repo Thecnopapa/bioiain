@@ -180,7 +180,7 @@ class Entity(object):
                     pass
             a.set_misc(key, value)
 
-    def path(self, minimal=False, source=False, dry=False):
+    def path(self, minimal=False, source=False, dry=True):
         assert not (minimal and source), f"Trying to get both minimal and source paths at the same time"
         if minimal:
             if self.paths.get("minimal", None) is None:
@@ -453,9 +453,15 @@ class Entity(object):
     def set_symmetry(self):
         pass
 
-    def clean_and_long(self, min_length:int=25, export_folder=None, share=False):
+    def clean_and_long(self, min_length:int=25, export_folder=None, share=False, force=False, verbose=False):
         if export_folder is None:
             export_folder = os.path.join(self.paths["export_folder"], f"clean_{min_length}")
+        clean_path = self.export(dry=True, target_folder=export_folder)
+        if share:
+            force=True
+        if os.path.exists(clean_path) and not force:
+            new = self.__class__.from_file(clean_path, parent=self, export_folder=export_folder)
+            return new
         long_chain_atoms = []
         for chain in self.chains():
             if len(chain) >= min_length:
@@ -535,7 +541,9 @@ class Entity(object):
         if verbose:
             log(2, "Reading CIF data...")
         data = read_mmcif(filepath, subset="_bi_*", verbose=verbose)
+        print(data)
         if len(data) > 0:
+            print(data["_bi_flags"])
             #print(data)
             for k in data.keys():
                 kk = k.split("_")[2]
@@ -548,8 +556,14 @@ class Entity(object):
                     new_data[ss] = new_data.get(ss, {}) | data[k]
                 setattr(self, kk, new_data)
             self.set_flag("data_recovered", True)
+            if verbose:
+                log(3, "Data recovered successfully")
+
+                print(self.flags)
         else:
             self.set_flag("data_recovered", False)
+            if verbose:
+                log(3, "Data NOT recovered successfully")
 
         if self.paths["self"] != filepath:
             self.paths["source"] = filepath
@@ -567,7 +581,7 @@ class Entity(object):
                 if verbose:
                     log(3, "Recovering previously exported file...")
                 try:
-                    recovered_self = cls.from_file(prev_path, check_existing=False, source=filepath, no_atoms=no_atoms, **kwargs)
+                    recovered_self = cls.from_file(prev_path, check_existing=False, source=filepath, no_atoms=no_atoms, verbose=verbose, **kwargs)
                     if recovered_self is None:
                         raise StructureRecoverException()
                     return recovered_self
