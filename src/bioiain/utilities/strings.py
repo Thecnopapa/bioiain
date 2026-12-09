@@ -69,7 +69,7 @@ def clean_string(string:str, allow:list[str]=(".", "_"), remove_newlines:bool=Tr
     return r
 
 
-def get_digits(string:str, allow:list[str]=("."), integer:bool= False):
+def get_digits(string:str, allow:list[str]=("."), integer:bool= False, verbose=False):
     """
     Parse digits within a string as int or float.
     :param string: Target string
@@ -83,8 +83,9 @@ def get_digits(string:str, allow:list[str]=("."), integer:bool= False):
         else:
             return float(''.join(e for e in unidecode(str(string)) if e.isdigit() or e in allow))
     except:
-        log("warning", "No digits found in: {}".format(string))
-        log(0, ''.join(e for e in unidecode(str(string)) if e.isdigit() or e in allow))
+        if verbose:
+            log("warning", "No digits found in: {}".format(string))
+            log(0, ''.join(e for e in unidecode(str(string)) if e.isdigit() or e in allow))
         return None
 
 

@@ -4,7 +4,8 @@ from ...utilities.exceptions import *
 log("header", "Importing CCP4 module...")
 try:
     CCP4_PATH = os.environ["CCP4"]
-    __all__ = ["CCP4_PATH", "PISA"]
+    from . import PISA, GESAMT
+    __all__ = ["CCP4_PATH", "PISA", "GESAMT"]
 except KeyError:
     log("warning", "CCP4 not enabled")
     CCP4_PATH = None
