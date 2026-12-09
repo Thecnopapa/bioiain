@@ -541,9 +541,9 @@ class Entity(object):
         if verbose:
             log(2, "Reading CIF data...")
         data = read_mmcif(filepath, subset="_bi_*", verbose=verbose)
-        print(data)
+        #print(data)
         if len(data) > 0:
-            print(data["_bi_flags"])
+            #print(data["_bi_flags"])
             #print(data)
             for k in data.keys():
                 kk = k.split("_")[2]
@@ -558,8 +558,7 @@ class Entity(object):
             self.set_flag("data_recovered", True)
             if verbose:
                 log(3, "Data recovered successfully")
-
-                print(self.flags)
+                #print(self.flags)
         else:
             self.set_flag("data_recovered", False)
             if verbose:
