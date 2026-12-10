@@ -1039,7 +1039,7 @@ class Entity(object):
         self._parameters = parameters
         return self._parameters
 
-    def fragment(self, in_place=False, force=False, aleph_mode="original"):
+    def fragment(self, in_place=False, force=False, aleph_mode="original", subfolder=None):
         from ..aleph.fragments import FragmentedStructure
         if isinstance(self, FragmentedStructure):
             if not in_place:
@@ -1047,7 +1047,7 @@ class Entity(object):
             else:
                 frag = self
         else:
-            frag = FragmentedStructure.from_atoms(self.all_atoms(), parent=self, share=in_place, export_folder=self.paths["export_folder"], aleph_mode=aleph_mode)
+            frag = FragmentedStructure.from_atoms(self.all_atoms(), parent=self, share=in_place, export_folder=self.paths["export_folder"], aleph_mode=aleph_mode, subfolder=subfolder)
 
         frag.fragments(force=force)
         return frag

@@ -1051,7 +1051,7 @@ def compute_instruction(in_a, in_b, angle_type="degree", unique_fragment_cv=Fals
     return valued
 
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def write_image_from_graph(graph, outputname, print_labels=False, x=800, y=800, set_label=None):
     global color_dict
 
@@ -1421,7 +1421,7 @@ def get_eseq_neighbours_fragments(graph, fragment, sortmode=None):  # sortmode="
         return sorted(graph.es.select(graph.incident(fragment)), key=lambda x: x[sortmode])  # EdgeSeq
 
 
-@SystemUtility.timing
+# @SystemUtility.timing
 # @SystemUtility.profileit
 def get_3d_cvs_matrix(cvs, is_model, maximum_distance=None, maximum_distance_bs=None, just_diagonal_plus_one=False,
                       mixed_chains=False):
@@ -1503,7 +1503,7 @@ def print_pattern(pattern):
 
     print()
 
-@SystemUtility.timing
+# @SystemUtility.timing
 # @SystemUtility.profileit
 def aleph_secstr(strucc, cvs_list, matrix, min_ah=None, min_bs=None, strictness_ah=0.45, strictness_bs=0.20, interface = False):
     """
@@ -2434,7 +2434,7 @@ def aleph_secstr(strucc, cvs_list, matrix, min_ah=None, min_bs=None, strictness_
 
     return g
 
-@SystemUtility.timing
+# @SystemUtility.timing
 # @SystemUtility.profileit
 def aleph_internal_terstr(strucc, g, matrix, cvs):
     """
@@ -2463,7 +2463,7 @@ def aleph_internal_terstr(strucc, g, matrix, cvs):
             frag1["alls"] = alls
     return g
 
-@SystemUtility.timing
+# @SystemUtility.timing
 # @SystemUtility.profileit
 def aleph_terstr(strucc, g, matrix, cvs, weight="distance_avg", verbose=True):
     """
@@ -2656,7 +2656,7 @@ def parse_pdb_and_generate_cvs(pdbmodel, strucc=None, peptide_length=3, one_mode
     cvs_list = format_and_remove_redundance(cvs_global, sep_chains, only_reformat=only_reformat)
     return strucc,cvs_list
 
-#@SystemUtility.timing
+# @SystemUtility.timing
 def generate_matrix_and_graph(strucc, cvs_list, pdb_model, weight="distance_avg", min_ah=4, min_bs=3, write_pdb=True,
                               strictness_ah=0.45, strictness_bs=0.20, is_model=False, mixed_chains=True,
                               maximum_distance=None, maximum_distance_bs=None, just_diagonal_plus_one=False, path_base="./",
@@ -2762,8 +2762,9 @@ def generate_matrix_and_graph(strucc, cvs_list, pdb_model, weight="distance_avg"
         ah_content, bs_content = Bioinformatics.percentage_of_secondary_structure(g, n_res)
         dic_json = {'secondary_structure_content': {'ah':ah_content, 'bs':bs_content, 'number_total_residues': n_res}}
         modify_json_file('output.json', dic_json, annotation=True)
-    except:
-        print("Secondary structure content has not been calculated")
+    except Exception as e:
+        if verbose:
+            print("Secondary structure content has not been calculated:", e)
 
     pdbsearchin = Bioinformatics.generate_secondary_structure_record(g)
     #ss_record_dict = Bioinformatics3.write_csv_node_file(g, pdb_model,pdbsearchin, strictness_ah, strictness_bs)
@@ -3166,7 +3167,7 @@ def get_community_clusters_one_step(algo, graph_input_d, structure, pdb_search_i
     else:
         return vclust
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def generate_graph_for_cvs(graph_full, matrix, cvs_list, peptide_length=3):
     # tuplone = Bioinformatics.getFragmentListFromPDBUsingAllAtoms(pdb_model, False)
     # strucc = tuplone[0]
@@ -3235,7 +3236,7 @@ def generate_graph_for_cvs(graph_full, matrix, cvs_list, peptide_length=3):
     return g
 
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def decompose_by_community_clustering(reference, strictness_ah, strictness_bs, peptide_length, pack_beta_sheet,
                                       max_ah_dist, min_ah_dist, max_bs_dist, min_bs_dist, write_graphml, write_pdb,
                                       homogeneity, algorithm="fastgreedy", hhr_file='', write_graph_img=False):
@@ -3310,7 +3311,7 @@ def decompose_by_community_clustering(reference, strictness_ah, strictness_bs, p
     get_community_clusters_one_step(algorithm, graph_no_coil_reference, structure_reference, pdb_search_in, os.path.basename(reference),pack_beta_sheet=pack_beta_sheet,homogeneity=homogeneity, write_graph_img=write_graph_img)
 
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def annotate_pdb_model(reference, strictness_ah, strictness_bs, peptide_length, width_pic, height_pic, write_graphml,
                        write_pdb, hhr_file = None, verbose=False, compactness=False):
 
@@ -3704,7 +3705,7 @@ def annotate_pdb_model(reference, strictness_ah, strictness_bs, peptide_length, 
     plt.close()
 
 
-#@SystemUtility.timing
+# @SystemUtility.timing
 def perform_superposition(reference, target, criterium_selection_core="residues", min_rmsd=0.0, max_rmsd=6.0, polyala=False, interface=False):
     """
       Superpose target pdb onto reference pdb using Characteristic Vectors annotation and graph matching.
@@ -3909,7 +3910,7 @@ def perform_superposition(reference, target, criterium_selection_core="residues"
             #print("RMSD Discarded",minrmsd)
             return {"discarded":True, "rmsd":minrmsd, "tm":tm}
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def find_local_folds_in_the_graph(reference, strictness_ah, strictness_bs, peptide_length, write_pdb, min_ah=4, min_bs=3,
                                   domains=False, compactness=False, write_graphml=False, write_graph_img=False,
                                   path_base="./"):
@@ -4051,7 +4052,7 @@ def __compareSeqReal(seq1, seq2, ssbridge, seq_vaso, structure):
     # print "IsEqual?",isEqual
     return True
 
-#@SystemUtility.timing
+# @SystemUtility.timing
 def decompose_pdb_in_cvs_mat_geom(cvs_flat, get_dot_product=False, euclidean = False, normalise = True, norm_dist=None):
     #Matrix of the mean points of a all cvs vectors
     V = numpy.array([cv[2]+((cv[3]-cv[2])/2.0) for cv in cvs_flat]) #Getting the coords of the central point in each vector a+((b-a)/2)
@@ -5134,7 +5135,7 @@ def evaluate_model(pdbmodel, enhance_fold, peptide_length, weight, strictness_ah
 
     return pattern, pattern_cvs, highd, pdbsearch, strucc, lisBig, peptide_length
 
-@SystemUtility.timing
+# @SystemUtility.timing
 @SystemUtility.deprecated('Must be changed soon for a better cluster algorithm not based in references')
 def cluster_by_rmsd(directory, pdbsol, solred, thresh, superpose_exclude, nilges, weight, strictness_ah, strictness_bs, peptide_length, criterium_selection_core="residues", min_rmsd=0.0, max_rmsd=6.0):
     howmany = 0
@@ -5429,7 +5430,7 @@ def tar_dir(dir_path, tar_name):
                 tar_handle.add(os.path.join(root, file))
     shutil.rmtree(dir_path, ignore_errors=True)
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def prepare_for_grouping(DicParameters, directory, referenceFile, heapSolutions, strictness_ah, strictness_bs, peptide_length,
                          structure=None,
                          writeOutput=True, criterium_selection_core="residues"):
@@ -5521,7 +5522,7 @@ def prepare_for_grouping(DicParameters, directory, referenceFile, heapSolutions,
     # print "len(subclu)",len(subclu)
     return subclu
 
-#@SystemUtility.timing
+# @SystemUtility.timing
 def evaluate_grid_job(idname):
     global toclientdir
     global number_of_solutions
@@ -5672,7 +5673,7 @@ fi
         print("Search in " + str(nq) + " structure submitted to the cluster " + str(nc))
 
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def cluster_library(directory_database="./library", rmsd_clustering=1.5, clustering_mode='rmsd_range', number_of_ranges=7000,
                     number_of_clusters=7000, exclude_residues_superpose=3, ssbridge=None, nilges=None, work_directory="./"):
 
@@ -5775,7 +5776,7 @@ def get_artificial_parser_option_for_library_generation(local_grid=None,remote_g
     criterium_selection_core=criterium_selection_core, test=test, cath_id=cath_id, target_sequence=target_sequence,
     clustering_mode=clustering_mode, number_of_ranges=number_of_ranges, number_of_clusters=number_of_clusters, exclude_sequence=exclude_sequence,use_model_as_it_is=use_model_as_it_is, superposition_mode=superposition_mode)
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def generate_library(local_grid=None,remote_grid=None,supercomputer=None,force_core=-1, directory_database=None,
                      c_angle=95, c_dist=95, c_angle_dist=95, c_cvl_diff=95, score_intra_fragment=95, j_angle=90, j_dist=90, j_angle_dist=90,
                      j_cvl_diff=95, score_inter_fragments=90, rmsd_clustering=1.5, exclude_residues_superpose=0, work_directory="./",
@@ -6383,7 +6384,7 @@ def generate_graph_interfaces (dict_pdbs, get_unique=True):
 
     return(graph_interfaces)
 
-@SystemUtility.timing
+# @SystemUtility.timing
 def analyse_interfaces(reference, strictness_ah, strictness_bs, peptide_length, max_ah_dist, min_ah_dist, max_bs_dist,
                        min_bs_dist, write_graphml, write_pdb, min_distance=10, max_distance=20, edges_distance=20,
                        verbose=False):

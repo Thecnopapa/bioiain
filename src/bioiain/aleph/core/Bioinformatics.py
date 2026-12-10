@@ -1345,8 +1345,9 @@ def generate_secondary_structure_record(g):
             bs_current = [frag]
             current_sheet = frag['sheet']
 
-    bs.append(bs_current) if len(bs_current) > 0 else print('There are no beta-strands')
-
+    #bs.append(bs_current) if len(bs_current) > 0 else pprint('There are no beta-strands')
+    if len(bs_current) > 0:
+        bs.append(bs_current)
     final_bs = []
 
     if len(bs) > 0:

@@ -10,9 +10,9 @@ class Fragment(Chain):
     child_class = Residue
     extension = "fragment"
 
-    def __init__(self, *args, fragment_id=None, **kwargs):
+    def __init__(self, *args, fragment_id=None, subfolder="fragmented", **kwargs):
         super().__init__(*args, **kwargs)
-        self.paths["sub_folder"] = "fragmented/fragments"
+        self.paths["sub_folder"] = os.path.join(subfolder, "fragments")
         self.data["info"]["fragment_id"] = fragment_id
 
     def fragment_id(self):
@@ -26,9 +26,9 @@ class Fragment(Chain):
 
 
     @classmethod
-    def from_atoms(cls, atoms, code=None, chain_id=None, fragment_id=None, **kwargs):
+    def from_atoms(cls, atoms, code=None, chain_id=None, fragment_id=None, subfolder="fragmented", **kwargs):
         self = super().from_atoms(atoms, code, chain_id, **kwargs)
-        self.paths["sub_folder"] = "fragmented/fragments"
+        self.paths["sub_folder"] = os.path.join(subfolder, "fragments")
         self.data["info"]["fragment_id"] = f"F{fragment_id}"
         self.set_name(fragment_id, append=True)
         for a in self.atoms():
@@ -42,11 +42,12 @@ class Fragment(Chain):
 
 class FragmentedStructure(Structure):
     child_class = Fragment
-    extension = "fstructure"
+    extension = "structure"
 
-    def __init__(self, *args, aleph_mode="original", **kwargs):
+    def __init__(self, *args, aleph_mode="original", subfolder="fragmented", **kwargs):
         super().__init__(*args,  **kwargs)
-        self.paths["sub_folder"] = "fragmented"
+        if subfolder is not None:
+            self.paths["sub_folder"] = "fragmented"
         self.data["fragments"] = {}
         self._cvmatrix = None
         self._fragments = None
@@ -103,7 +104,7 @@ class FragmentedStructure(Structure):
             self.data["fragments"]["peptide_length"] = 3
 
             try:
-                print("### ALEPH start ###")
+                log(2, "### ALEPH start ###")
 
                 graph, _, _, _, _ = annotate_pdb_model_with_aleph(
                     target_path,
@@ -114,7 +115,7 @@ class FragmentedStructure(Structure):
                     write_pdb=False,
                     verbose=verbose,
                 )
-                print("### ALEPH end ###")
+                log(2, "### ALEPH end ###")
             except Exception as e:
                 log("warning", e)
                 log("warning", "path:", target_path)
@@ -174,7 +175,7 @@ class FragmentedStructure(Structure):
                 chain = list(set([r.chain for r in fatoms]))
                 if len(chain) > 0:
                     chain = chain[0]
-                    fragment = Fragment.from_atoms(fatoms, code=self.code(), chain_id=chain, fragment_id=n, parent=self)
+                    fragment = Fragment.from_atoms(fatoms, code=self.code(), chain_id=chain, fragment_id=n, parent=self, subfolder=self.paths["sub_folder"])
                     if export:
                         fragment.export()
                     if verbose:
@@ -220,7 +221,7 @@ class FragmentedStructure(Structure):
                 fragments = []
                 for n, fatoms in atoms_by_fragment.items():
                     chain = list(set([r.chain for r in fatoms]))[0]
-                    fragment = Fragment.from_atoms(fatoms, code=self.code(), chain_id=chain, fragment_id=n, parent=self)
+                    fragment = Fragment.from_atoms(fatoms, code=self.code(), chain_id=chain, fragment_id=n, parent=self, subfolder=self.paths["sub_folder"])
                     #log(2, f"fragment {n}: {fragment}", end="\r")
 
                     fragments.append(fragment)
