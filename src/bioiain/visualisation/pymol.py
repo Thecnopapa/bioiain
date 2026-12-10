@@ -145,7 +145,8 @@ class PymolScript(object):
             f.write(f"#!{self.pymol_path}\n\n")
             #f.write(f"try:\n\tcd os.path.dirname(sys.argv[1])\nexcept:\n\tpass\n")
             #f.write("import os\n")
-            f.write(f"cd '{self.subfolder}'\n")
+            f.write("print(f'WD: {os.getcwd()}')\n")
+            f.write(f'cd {self.subfolder}\n')
 
             #f.write("import {} as bi\n\n\n".format(self._bioiain))
             for cmd in self.commands:
@@ -341,16 +342,24 @@ class PymolScript(object):
         :param name: (optional) Name of created PyMol object. Defaults to the entity id
         :return: Generated Command object -> Unknown.
         """
-        if name is None:
-            name = entity.data["info"]["name"]
+        folder = self.subfolder
+        suffix = kwargs.pop("suffix", None)
+        path = entity.export(dry=True, minimal=minimal, target_folder=folder, suffix=suffix, **kwargs)
+
         if not overwrite:
             n = 1
-            while name+".cif" in os.listdir(self.subfolder):
-                name = "{}_{}".format(entity.data["info"]["name"], n)
+            new_suffix = suffix
+            while os.path.exists(path):
                 n += 1
+                if suffix is not None:
+                    new_suffix = f"{suffix}_{n}"
+                else:
+                    new_suffix = f"{n}"
+                path = entity.export(dry=True, minimal=minimal, target_folder=folder, suffix=new_suffix, **kwargs)
 
-        folder = self.subfolder
-        path = entity.export(minimal=minimal, target_folder=folder, **kwargs)
+            suffix = new_suffix
+
+        path = entity.export(minimal=minimal, target_folder=folder, suffix=suffix, **kwargs)
         log(2, "Entity saved to:", path)
         self.load(path, name, state=state)
         return name
@@ -482,6 +491,9 @@ class PymolScript(object):
         value = self._to_str(value)
         self.add(fun, param, value)
         return self
+
+    def grid(self, mode=1):
+        return self.set("grid_mode", mode)
 
 
 

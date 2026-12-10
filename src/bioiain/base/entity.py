@@ -306,6 +306,7 @@ class Entity(object):
               group_by_chain=False,
               as_chains=False,
               chain_class=None,
+              force=False,
               by_complex=False,
               model:int|str|None = None,
               verbose=False,
@@ -375,7 +376,15 @@ class Entity(object):
                     chain_class = Chain
 
                 for ch, atms in chain_list.items():
-                    chain_list[ch] = chain_class.from_atoms(atms, self.code(), ch, parent=self)
+                    chain_path = os.path.join(self.paths["export_folder"].strip(),f"{self.code()}", "chains", f"{self.code()}_{ch}.chain.cif")
+                    #print(chain_path)
+                    #print(os.path.exists(chain_path) and not force, os.path.exists(chain_path), force)
+                    if os.path.exists(chain_path) and not force:
+                        if verbose:
+                            log(2, "Loading for previously generated chain:", chain_path)
+                        chain_list[ch] = chain_class.from_file(chain_path, chain_id=ch, parent=self, verbose=verbose)
+                    else:
+                        chain_list[ch] = chain_class.from_atoms(atms, self.code(), ch, parent=self, verbose=verbose)
                 #[print(ch.id(), type(ch.id())) for ch in chain_list.values()]
                 #print((ch.id() if not by_complex else ch.complex()) for ch in chain_list.values())
                 chain_list = list(chain_list.values())
@@ -385,7 +394,8 @@ class Entity(object):
                         chain_list = [ch for ch in chain_list if ch.complex() in chain_sele]
                     else:
                         chain_list = [ch for ch in chain_list if ch.id() in chain_sele]
-
+            if kwargs.get("one_chain", False):
+                return chain_list[0]
             return chain_list
 
         if group_by_residue or len(target_entities) > 0:
@@ -685,6 +695,7 @@ class Entity(object):
 
         fname = str(self.name())
         if suffix is not None:
+            suffix=str(suffix)
             custom_folder = True
             if suffix[0] in [".", "-", "_", "(",]:
                 fname += suffix
