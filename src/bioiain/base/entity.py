@@ -382,9 +382,9 @@ class Entity(object):
                     if os.path.exists(chain_path) and not force:
                         if verbose:
                             log(2, "Loading for previously generated chain:", chain_path)
-                        chain_list[ch] = chain_class.from_file(chain_path, chain_id=ch, parent=self, verbose=verbose)
+                        chain_list[ch] = chain_class.from_file(chain_path, chain_id=ch, parent=self, verbose=verbose, **kwargs)
                     else:
-                        chain_list[ch] = chain_class.from_atoms(atms, self.code(), ch, parent=self, verbose=verbose)
+                        chain_list[ch] = chain_class.from_atoms(atms, self.code(), ch, parent=self, verbose=verbose, **kwargs)
                 #[print(ch.id(), type(ch.id())) for ch in chain_list.values()]
                 #print((ch.id() if not by_complex else ch.complex()) for ch in chain_list.values())
                 chain_list = list(chain_list.values())
@@ -538,6 +538,8 @@ class Entity(object):
 
         if code == "auto":
             code = str(read_mmcif(filepath, subset="_entry")["_entry.id"])
+            if code in ["", "NONE", None , "None"]:
+                code = os.path.basename(filepath).split(".")[0].split("_")[0]
 
         if code == "file" or code is None:
             code = filepath.split(".")[0]
@@ -727,7 +729,7 @@ class Entity(object):
             orth = self
 
         if minimal:
-            minimal_path= orth._export_structure(base_path, headers=False, all_headers=False, misc_fields=True, cleanup=True, as_pdb=as_pdb, cvectors=False, cvmatrix=False, verbose=verbose)
+            minimal_path= orth._export_structure(base_path, headers=True, all_headers=False, misc_fields=True, cleanup=True, as_pdb=as_pdb, cvectors=False, cvmatrix=False, verbose=verbose)
             if not custom_folder:
                 self.paths["minimal"] = minimal_path
             return minimal_path
@@ -832,7 +834,7 @@ class Entity(object):
                         mode = "a"
             else:
 
-                for k in ["cell", "symmetry"]:
+                for k in ["cell", "symmetry", "entry"]:
                     if k in self.headers:
                         write_dict(self.headers[k], file_path=filepath, label=k, mode=mode, name=self.name())
                         mode = "a"
