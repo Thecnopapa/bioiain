@@ -266,6 +266,8 @@ class BaseModel(nn.Module):
         self.writer = SummaryWriter(log_dir=log_dir)
         self.data["log_dir"] = self.writer.log_dir
         self.data["run_name"] = run_name
+        log(1, "Run Name:", self.data["run_name"])
+        log(2, "Log dir:", self.data["log_dir"])
         self.write_data()
 
     def write_data(self):
