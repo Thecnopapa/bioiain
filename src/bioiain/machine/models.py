@@ -205,12 +205,12 @@ class BaseModel(nn.Module):
         if self.writer is None:
             self._create_writer()
 
-        with torch.no_grad():
-            log(2, "Generating model graph...")
-            try:
-                self.writer.add_graph(self, torch.rand(self.data["in_shape"]))
-            except Exception as e:
-                log("Warning", "Failed to generate model graph:", e)
+        # with torch.no_grad():
+        #     log(2, "Generating model graph...")
+        #     try:
+        #         self.writer.add_graph(self, torch.rand(self.data["in_shape"]))
+        #     except Exception as e:
+        #         log("Warning", "Failed to generate model graph")
 
 
         self.to(DEVICE)
