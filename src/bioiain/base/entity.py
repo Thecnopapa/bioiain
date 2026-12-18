@@ -388,7 +388,7 @@ class Entity(object):
                 #[print(ch.id(), type(ch.id())) for ch in chain_list.values()]
                 #print((ch.id() if not by_complex else ch.complex()) for ch in chain_list.values())
                 chain_list = list(chain_list.values())
-                chain_list = [ch for ch in chain_list if len(ch.residues()) > 0]
+                #chain_list = [ch for ch in chain_list if len(ch.residues()) > 0]
                 if chain_sele is not None:
                     if by_complex:
                         chain_list = [ch for ch in chain_list if ch.complex() in chain_sele]
